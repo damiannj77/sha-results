@@ -39,7 +39,7 @@ function st(kind,v,g){
   if(kind==="cpl")return v<a?"good":v<=b?"warn":"bad";
   return v>b?"good":v>=a?"warn":"bad";
 }
-const ICON={good:"✓",warn:"!",bad:"✕",na:""};
+const ICON={good:"",warn:"",bad:"✕",na:""};  // mark only on red (Damian 12-07)
 
 function init(){
   PARTNERS=D.cfg.partners; CPLG=D.cfg.cpl_goals; tab=PARTNERS[0];
@@ -78,7 +78,7 @@ function metrics(t){return{
 
 function tile(label,kind,v,txt,goal,scored=true,g){
   const s=scored?st(kind,v,g):"na";
-  return `<div class="tile ${s}"><div class="t">${label}</div><div class="v">${s!=="na"?`<span class="ico">${ICON[s]}</span>`:""}${txt}</div><div class="g">${goal}</div></div>`;
+  return `<div class="tile ${s}"><div class="t">${label}</div><div class="v">${ICON[s]?`<span class="ico">${ICON[s]}</span>`:""}${txt}</div><div class="g">${goal}</div></div>`;
 }
 function render(){
   R.querySelectorAll("#presets .chip").forEach(b=>b.classList.toggle("on",b.dataset.k===preset));
