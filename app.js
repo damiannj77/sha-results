@@ -1,7 +1,7 @@
 (function(){
 const host=document.getElementById('sha-dash')||document.body.appendChild(document.createElement('div'));
 const R=host.attachShadow({mode:'open'});
-R.innerHTML='<style>'+"\n:host{\n  --ink:#191919;--ink2:#555c66;--muted:#8a919b;--line:#e7e7e7;--axis:#c2c2c2;--bg:#f3f4f6;--card:#fff;\n  --good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;\n  --good-bg:#e6f6e8;--good-ink:#0b6b1a;--warn-bg:#fff3d1;--warn-ink:#7a5000;--bad-bg:#fde8e8;--bad-ink:#a42424;\n  --na-bg:#f1f2f4;--na-ink:#8a919b;\n}\n*{box-sizing:border-box}\n:host{display:block;min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;-webkit-font-smoothing:antialiased}\n.num{font-variant-numeric:tabular-nums}\n.wrap{max-width:1200px;margin:0 auto;padding:26px 18px 70px}\nheader{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}\nh1{font-size:22px;margin:0;letter-spacing:-.01em}\n.sub{color:var(--muted);font-size:12.5px;margin-top:3px}\n/* lock */\n#lock{max-width:340px;margin:14vh auto;background:var(--card);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(16,24,40,.08)}\n#lock input{width:100%;padding:11px 12px;border:1px solid #d5d9df;border-radius:10px;font-size:15px;margin:14px 0 8px}\n#lock button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}\n#err{color:var(--bad-ink);font-size:13px;min-height:18px;margin-bottom:6px}\n/* filters */\n.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:8px;margin:18px 0;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.chip{border:0;background:transparent;border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink2);cursor:pointer}\n.chip:hover{background:var(--na-bg)}\n.chip.on{background:var(--ink);color:#fff}\n.sep{width:1px;height:24px;background:var(--line);margin:0 6px}\n.custom{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}\n.custom input{border:1px solid #d5d9df;border-radius:8px;padding:6px 8px;font:inherit;color:var(--ink)}\n.custom.on input{border-color:var(--ink)}\n.rangeLbl{margin-left:auto;font-size:13px;color:var(--ink2);padding-right:6px}\n/* totals strip */\n.strip{display:grid;grid-template-columns:repeat(9,1fr);gap:1px;background:var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.strip>div{background:var(--card);padding:14px 16px}\n.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}\n.big{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:2px}\n@media(max-width:900px){.strip{grid-template-columns:repeat(3,1fr)}}\n/* partner cards */\n.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}\n@media(max-width:980px){.cards{grid-template-columns:1fr}}\n.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.card h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}\n.pl{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 14px;color:var(--ink2)}.pl td{padding:3px 0}.pl td:last-child{text-align:right}.pl tr.nt td{font-weight:600;border-top:1px solid var(--line);color:var(--ink)}\n.vol{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;margin:12px 0 14px}\n.vol .big{font-size:22px}\n.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}\n.tile{border-radius:12px;padding:10px 10px 9px;background:var(--na-bg);color:var(--na-ink)}\n.tile .t{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;opacity:.85}\n.tile .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:2px 0 1px;display:flex;align-items:center;gap:5px}\n.tile .g{font-size:11px;opacity:.85}\n.tile.good{background:var(--good-bg);color:var(--good-ink)}\n.tile.warn{background:var(--warn-bg);color:var(--warn-ink)}\n.tile.bad{background:var(--bad-bg);color:var(--bad-ink)}\n.ico{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:none}\n.good .ico{background:var(--good)}.warn .ico{background:var(--warn);color:#191919}.bad .ico{background:var(--bad)}\n.funnel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}\n.funnel b{color:var(--ink)}\n.mini{margin-top:12px}\n.mini .cap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}\n.na-note{font-size:12px;color:var(--muted);margin-top:10px}\n.fillnote{font-size:12px;color:var(--warn-ink);margin-top:8px}\n/* legend + note */\n.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:16px 2px 0}\n.legend span{display:inline-flex;align-items:center;gap:6px}\n.sw{width:12px;height:12px;border-radius:3px;display:inline-block}\n.note{font-size:12px;color:var(--muted);margin:8px 2px 0;max-width:900px}\n/* table */\n.tblhead{display:flex;align-items:center;gap:8px;margin:26px 0 10px;flex-wrap:wrap}\n.tblhead h3{font-size:15px;margin:0 8px 0 2px}\n.tw{overflow-x:auto;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\ntable{width:100%;border-collapse:collapse;font-size:13px}\nth,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}\nth{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:#fafbfc}\ntd:first-child,th:first-child{text-align:left}\ntd.s{font-weight:600}\ntd.good{background:var(--good-bg);color:var(--good-ink)}td.warn{background:var(--warn-bg);color:var(--warn-ink)}td.bad{background:var(--bad-bg);color:var(--bad-ink)}\ntd .tag{font-size:10.5px;color:var(--muted);font-weight:500;margin-left:6px}\ntd.dim{color:var(--muted)}\ntr.tot td{font-weight:700;border-top:2px solid var(--line)}\n/* tooltip */\n#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:7px 9px;border-radius:8px;opacity:0;transition:opacity .08s;z-index:9;white-space:nowrap}\n"+'</style>'+"\n<div id=\"lock\">\n  <h1>Partner Dashboard</h1>\n  <div class=\"sub\">Enter the password</div>\n  <input id=\"pw\" type=\"password\" autocomplete=\"current-password\" autofocus>\n  <div id=\"err\"></div>\n  <button id=\"go\">Open</button>\n</div>\n\n<div class=\"wrap\" id=\"app\" hidden>\n  <header>\n    <div>\n      <h1>Results by Partner</h1>\n      <div class=\"sub\" id=\"asof\"></div><div class=\"sub\"><a href=\"#\" id=\"lockit\" style=\"color:inherit\">Lock this device</a></div>\n    </div>\n  </header>\n\n  <div class=\"filters\" id=\"filters\">\n    <span id=\"presets\"></span>\n    <span class=\"sep\"></span>\n    <span class=\"custom\" id=\"custom\">From <input type=\"date\" id=\"from\"> to <input type=\"date\" id=\"to\"></span>\n    <span class=\"rangeLbl num\" id=\"rangeLbl\"></span>\n  </div>\n\n  <div class=\"strip num\" id=\"strip\"></div>\n  <div class=\"cards\" id=\"cards\"></div>\n\n  <div class=\"legend\">\n    <span><i class=\"sw\" style=\"background:var(--good)\"></i>On target</span>\n    <span><i class=\"sw\" style=\"background:var(--warn)\"></i>Watch</span>\n    <span><i class=\"sw\" style=\"background:var(--bad)\"></i>Off target</span>\n    <span id=\"cplLegend\"></span>\n    <span>Book: over 35% / 25 to 35% / under 25%</span>\n    <span>Show: over 45% / 40 to 45% / under 40%</span>\n  </div>\n  <div class=\"note\">Every number is counted by the day the lead came in, so a day keeps filling in as its leads book and show. Leads from the last 7 days are still filling in; their show % is shown in gray, not scored. Book % = booked \u00f7 leads. Show % = showed \u00f7 booked. Close % = closed \u00f7 showed. Billed: Josh $45 per lead, SCRC $50 per lead, AmeriVanta $450 per day it gets leads. Net revenue = billed minus rejected leads (Josh accepts 85%, SCRC 75%, AmeriVanta 100%). Profit = net revenue minus ad spend. Spend: ad account. Leads, bookings, shows, closes: GHL.</div>\n\n  <div class=\"tblhead\"><h3>By day</h3><span id=\"tabs\"></span></div>\n  <div class=\"tw\"><table id=\"tbl\" class=\"num\"></table></div>\n</div>\n<div id=\"tip\"></div>\n\n";
+R.innerHTML='<style>'+"\n:host{\n  --ink:#191919;--ink2:#555c66;--muted:#8a919b;--line:#e7e7e7;--axis:#c2c2c2;--bg:#f3f4f6;--card:#fff;\n  --good:#0aac23;--warn:#fbb315;--bad:#dc3c3d;\n  --good-bg:#e6f6e8;--good-ink:#0b6b1a;--warn-bg:#fff3d1;--warn-ink:#7a5000;--bad-bg:#fde8e8;--bad-ink:#a42424;\n  --na-bg:#f1f2f4;--na-ink:#8a919b;--s1:#257de0;\n}\n*{box-sizing:border-box}\n:host{display:block;min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;-webkit-font-smoothing:antialiased}\n.num{font-variant-numeric:tabular-nums}\n.wrap{max-width:1280px;margin:0 auto;padding:26px 18px 70px}\nheader{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}\nh1{font-size:22px;margin:0;letter-spacing:-.01em}\n.sub{color:var(--muted);font-size:12.5px;margin-top:3px}\n/* lock */\n#lock{max-width:340px;margin:14vh auto;background:var(--card);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(16,24,40,.08)}\n#lock input{width:100%;padding:11px 12px;border:1px solid #d5d9df;border-radius:10px;font-size:15px;margin:14px 0 8px}\n#lock button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;cursor:pointer}\n#err{color:var(--bad-ink);font-size:13px;min-height:18px;margin-bottom:6px}\n/* filters */\n.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:8px;margin:18px 0;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.chip{border:0;background:transparent;border-radius:9px;padding:8px 12px;font-size:13px;color:var(--ink2);cursor:pointer}\n.chip:hover{background:var(--na-bg)}\n.chip.on{background:var(--ink);color:#fff}\n.sep{width:1px;height:24px;background:var(--line);margin:0 6px}\n.custom{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}\n.custom input{border:1px solid #d5d9df;border-radius:8px;padding:6px 8px;font:inherit;color:var(--ink)}\n.custom.on input{border-color:var(--ink)}\n.rangeLbl{margin-left:auto;font-size:13px;color:var(--ink2);padding-right:6px}\n/* story band */\n.hero{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:28px;background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}\n.hero .huge{font-size:44px;font-weight:750;letter-spacing:-.03em;line-height:1.05;margin:6px 0 8px}\n.story{font-size:14.5px;color:var(--ink2);line-height:1.55;margin-top:12px}\n.story b{color:var(--ink)}\n.delta{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--na-bg);color:var(--ink2)}\n.delta.up{background:var(--good-bg);color:var(--good-ink)}.delta.down{background:var(--bad-bg);color:var(--bad-ink)}\n.delta .vs{font-weight:500;opacity:.8}\n.chartcap{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:4px}\n.chartcap b{font-size:13px;color:var(--ink);font-weight:600}\n/* kpi row */\n.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}\n.kpi{background:var(--card);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n.big{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 6px}\n.kpi .delta{font-size:11.5px;padding:2px 8px}\n.kpi .fun{display:flex;gap:14px;margin-top:4px}.kpi .fun div{font-size:12px;color:var(--muted)}.kpi .fun b{display:block;font-size:20px;color:var(--ink);letter-spacing:-.02em}\n@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}}\n/* partner rows */\n.sect{display:flex;align-items:baseline;justify-content:space-between;margin:28px 2px 10px}\n.sect h3{font-size:15px;margin:0}\n.sect span{font-size:12.5px;color:var(--muted)}\n.prow{display:grid;grid-template-columns:230px 230px minmax(300px,1fr) minmax(320px,1.15fr);gap:26px;background:var(--card);border-radius:18px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\n@media(max-width:1100px){.prow{grid-template-columns:1fr 1fr}}\n@media(max-width:700px){.prow{grid-template-columns:1fr}}\n.prow h2{font-size:17px;margin:0 0 10px}\n.prow .pbig{font-size:32px;font-weight:750;letter-spacing:-.03em;line-height:1.1;margin:2px 0 8px}\n.share{margin-top:12px;font-size:12px;color:var(--muted)}\n.share .bar{height:6px;border-radius:3px;background:var(--na-bg);margin-top:5px;overflow:hidden}\n.share .bar i{display:block;height:100%;border-radius:3px;background:var(--s1)}\n.pl{width:100%;border-collapse:collapse;font-size:13px;color:var(--ink2)}.pl td{padding:5px 0}.pl td:last-child{text-align:right}.pl tr.nt td{font-weight:650;border-top:1px solid var(--line);color:var(--ink)}\n.pl tr.minus td:last-child{color:var(--bad-ink)}\n.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}\n.tile{border-radius:12px;padding:10px 10px 9px;background:var(--na-bg);color:var(--na-ink)}\n.tile .t{font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600;opacity:.85}\n.tile .v{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:2px 0 1px;display:flex;align-items:center;gap:5px}\n.tile .g{font-size:11px;opacity:.85}\n.tile.good{background:var(--good-bg);color:var(--good-ink)}\n.tile.warn{background:var(--warn-bg);color:var(--warn-ink)}\n.tile.bad{background:var(--bad-bg);color:var(--bad-ink)}\n.ico{display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#fff;flex:none}\n.good .ico{background:var(--good)}.warn .ico{background:var(--warn);color:#191919}.bad .ico{background:var(--bad)}\n.funnel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}\n.funnel b{color:var(--ink)}\n.charts{display:grid;gap:12px}\n.na-note{font-size:12px;color:var(--muted);margin-top:10px}\n.fillnote{font-size:12px;color:var(--warn-ink);margin-top:8px}\nsvg text{font:10.5px system-ui,-apple-system,sans-serif;fill:var(--muted)}\n/* legend + note */\n.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin:16px 2px 0}\n.legend span{display:inline-flex;align-items:center;gap:6px}\n.sw{width:12px;height:12px;border-radius:3px;display:inline-block}\n.note{font-size:12px;color:var(--muted);margin:8px 2px 0;max-width:900px}\n/* table */\n.tblhead{display:flex;align-items:center;gap:8px;margin:26px 0 10px;flex-wrap:wrap}\n.tblhead h3{font-size:15px;margin:0 8px 0 2px}\n.tw{overflow-x:auto;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05)}\ntable{width:100%;border-collapse:collapse;font-size:13px}\nth,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}\nth{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:#fafbfc}\ntd:first-child,th:first-child{text-align:left}\ntd.s{font-weight:600}\ntd.good{background:var(--good-bg);color:var(--good-ink)}td.warn{background:var(--warn-bg);color:var(--warn-ink)}td.bad{background:var(--bad-bg);color:var(--bad-ink)}\ntd .tag{font-size:10.5px;color:var(--muted);font-weight:500;margin-left:6px}\ntd.dim{color:var(--muted)}\ntr.tot td{font-weight:700;border-top:2px solid var(--line)}\n/* tooltip */\n#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:7px 9px;border-radius:8px;opacity:0;transition:opacity .08s;z-index:9;white-space:nowrap}\n"+'</style>'+"\n<div id=\"lock\">\n  <h1>Partner Dashboard</h1>\n  <div class=\"sub\">Enter the password</div>\n  <input id=\"pw\" type=\"password\" autocomplete=\"current-password\" autofocus>\n  <div id=\"err\"></div>\n  <button id=\"go\">Open</button>\n</div>\n\n<div class=\"wrap\" id=\"app\" hidden>\n  <header>\n    <div>\n      <h1>Results by Partner</h1>\n      <div class=\"sub\" id=\"asof\"></div><div class=\"sub\"><a href=\"#\" id=\"lockit\" style=\"color:inherit\">Lock this device</a></div>\n    </div>\n  </header>\n\n  <div class=\"filters\" id=\"filters\">\n    <span id=\"presets\"></span>\n    <span class=\"sep\"></span>\n    <span class=\"custom\" id=\"custom\">From <input type=\"date\" id=\"from\"> to <input type=\"date\" id=\"to\"></span>\n    <span class=\"rangeLbl num\" id=\"rangeLbl\"></span>\n  </div>\n\n  <div class=\"hero\" id=\"hero\"></div>\n  <div class=\"kpis num\" id=\"kpis\"></div>\n  <div class=\"sect\"><h3>By partner</h3><span id=\"sectnote\"></span></div>\n  <div id=\"cards\"></div>\n\n  <div class=\"legend\">\n    <span><i class=\"sw\" style=\"background:var(--good)\"></i>On target</span>\n    <span><i class=\"sw\" style=\"background:var(--warn)\"></i>Watch</span>\n    <span><i class=\"sw\" style=\"background:var(--bad)\"></i>Off target</span>\n    <span id=\"cplLegend\"></span>\n    <span>Book: over 35% / 25 to 35% / under 25%</span>\n    <span>Show: over 45% / 40 to 45% / under 40%</span>\n  </div>\n  <div class=\"note\">Every number is counted by the day the lead came in, so a day keeps filling in as its leads book and show. Leads from the last 7 days are still filling in; their show % is shown in gray, not scored. Book % = booked \u00f7 leads. Show % = showed \u00f7 booked. Close % = closed \u00f7 showed. Billed: Josh $45 per lead, SCRC $50 per lead, AmeriVanta $450 per day it gets leads. Net revenue = billed minus rejected leads (Josh accepts 85%, SCRC 75%, AmeriVanta 100%). Profit = net revenue minus ad spend. Spend: ad account. Leads, bookings, shows, closes: GHL.</div>\n\n  <div class=\"tblhead\"><h3>By day</h3><span id=\"tabs\"></span></div>\n  <div class=\"tw\"><table id=\"tbl\" class=\"num\"></table></div>\n</div>\n<div id=\"tip\"></div>\n\n";
 
 const DATA_URL="https://damiannj77.github.io/sha-results/data.enc";
 let PARTNERS=[];  // partner names + goals live inside the encrypted data (D.cfg)
@@ -97,49 +97,74 @@ function render(){
   const rows=D.rows.filter(r=>r.day>=lo&&r.day<=hi);
   const filling=hi>=fillFrom;
 
-  // strip
-  const all=sum(rows), am=metrics(all), allTracked=sum(rows.filter(r=>tf(r.partner)));
-  // blended CPL goal = each partner's goal weighted by its leads in the range
+  // prior period of the same length, for "vs before" deltas
+  const plo=addDays(lo,-n), phi=addDays(lo,-1), hasPrior=plo>=days[0];
+  const prow=D.rows.filter(r=>r.day>=plo&&r.day<=phi);
+  const vsTxt=n===1?"vs day before":`vs prior ${n} days`;
+  const all=sum(rows), am=metrics(all), allTracked=sum(rows.filter(r=>tf(r.partner))), pall=sum(prow), pm=metrics(pall);
+  const prof=all.rev-all.spend, pprof=pall.rev-pall.spend;
   const wg=[0,1].map(i=>{let n=0,w=0;for(const p of PARTNERS){const l=sum(rows.filter(r=>r.partner===p)).leads;n+=l*CPLG[p][i];w+=l}return w?n/w:T.cpl[i]});
   const sCpl=st("cpl",am.cpl,wg);
-  R.getElementById("strip").innerHTML=
-   `<div><div class="lbl">Ad spend</div><div class="big">${fmt$(all.spend)}</div></div>
-    <div><div class="lbl">Net revenue</div><div class="big">${fmt$(all.rev)}</div></div>
-    <div><div class="lbl">Profit</div><div class="big" style="color:var(--${pc(all.rev-all.spend)}-ink)">${fmtS(all.rev-all.spend)}</div></div>
-    <div><div class="lbl">Margin</div><div class="big">${all.rev?fmtP(100*(all.rev-all.spend)/all.rev):"n/a"}</div></div>
-    <div><div class="lbl">Leads (GHL)</div><div class="big">${all.leads.toLocaleString()}</div></div>
-    <div><div class="lbl">Blended CPL</div><div class="big" style="color:var(--${sCpl}-ink)">${am.cpl!=null?fmtC(am.cpl):"n/a"}</div></div>
-    <div><div class="lbl">Booked</div><div class="big">${allTracked.booked.toLocaleString()}</div></div>
-    <div><div class="lbl">Showed</div><div class="big">${allTracked.showed.toLocaleString()}</div></div>
-    <div><div class="lbl">Closed</div><div class="big">${allTracked.closed.toLocaleString()}</div></div>`;
+  const margin=all.rev?100*prof/all.rev:null, pmargin=pall.rev?100*pprof/pall.rev:null;
 
-  // cards
+  // hero: the profit, its change, one plain sentence, and profit by day
+  const per=PARTNERS.map(p=>{const t=sum(rows.filter(r=>r.partner===p));return{p,t,prof:t.rev-t.spend}}).sort((a,b)=>b.prof-a.prof);
+  const top=per[0], weak=per[per.length-1];
+  const shareTop=prof>0&&top.prof>0?Math.round(100*top.prof/prof):null;
+  let story=`<b>${fmt$(all.rev)}</b> net revenue on <b>${fmt$(all.spend)}</b> ad spend${margin!=null?`, a <b>${fmtP(margin)}</b> margin`:""}.`;
+  if(hasPrior&&pprof){const cr=pall.rev?100*(all.rev-pall.rev)/pall.rev:0, cs=pall.spend?100*(all.spend-pall.spend)/pall.spend:0, f=v=>`${v>=0?"up":"down"} ${Math.abs(v).toFixed(0)}%`;
+    story+=` Profit is ${prof>=pprof?"up":"down"} ${Math.abs(100*(prof-pprof)/Math.abs(pprof)).toFixed(0)}% ${vsTxt}: net revenue ${f(cr)}, ad spend ${f(cs)}.`;}
+  if(shareTop!=null)story+=` <b>${top.p}</b> made ${shareTop}% of the profit.`;
+  if(per.length>1&&weak.prof<top.prof)story+=` ${weak.p} made the least (${fmtS(weak.prof)}${weak.t.rev?`, ${fmtP(100*weak.prof/weak.t.rev)} margin`:""}).`;
+  const byDay=[...new Set(rows.map(r=>r.day))].sort().map(d=>{const rr=rows.filter(r=>r.day===d),t=sum(rr);return{day:d,v:t.rev-t.spend,tip:`${wd(d)} · profit ${fmtS(t.rev-t.spend)} · net revenue ${fmt$(t.rev)} · spend ${fmt$(t.spend)}`}});
+  R.getElementById("hero").innerHTML=
+   `<div><div class="lbl">Profit · ${lo===hi?wd(lo):`${md(lo)} – ${md(hi)}`}</div>
+      <div class="huge num" style="color:var(--${pc(prof)}-ink)">${fmtS(prof)}</div>
+      ${hasPrior?delta(prof,pprof,"up",vsTxt):""}
+      <div class="story">${story}</div></div>
+    <div>${bars(byDay,{h:170,title:"Profit by day",w:820})}</div>`;
+
+  // KPI row, each with change vs the prior period
+  const kpi=(l,v,d)=>`<div class="kpi"><div class="lbl">${l}</div><div class="big">${v}</div>${d||""}</div>`;
+  R.getElementById("kpis").innerHTML=
+    kpi("Net revenue",fmt$(all.rev),hasPrior?delta(all.rev,pall.rev,"up"):"")+
+    kpi("Ad spend",fmt$(all.spend),hasPrior?delta(all.spend,pall.spend,"neutral"):"")+
+    kpi("Margin",margin!=null?fmtP(margin):"n/a",hasPrior&&margin!=null&&pmargin!=null?deltaPts(margin,pmargin):"")+
+    kpi("Leads (GHL)",all.leads.toLocaleString(),hasPrior?delta(all.leads,pall.leads,"up"):"")+
+    kpi("Blended CPL",`<span style="color:var(--${sCpl}-ink)">${am.cpl!=null?fmtC(am.cpl):"n/a"}</span>`,hasPrior&&am.cpl&&pm.cpl?delta(am.cpl,pm.cpl,"down"):"")+
+    `<div class="kpi"><div class="lbl">Booked · Showed · Closed</div><div class="fun"><div><b>${allTracked.booked.toLocaleString()}</b>booked</div><div><b>${allTracked.showed.toLocaleString()}</b>showed</div><div><b>${allTracked.closed.toLocaleString()}</b>closed</div></div></div>`;
+  R.getElementById("sectnote").textContent="Sorted by profit · change is "+vsTxt;
+
+  // partner rows, full width, most profitable first
   const cards=R.getElementById("cards"); cards.innerHTML="";
-  for(const p of PARTNERS){
-    const pr=rows.filter(r=>r.partner===p), t=sum(pr), m=metrics(t);
-    const tracked=!!tf(p);
-    const showScored=m.show!=null;
-    let h=`<div class="card"><h2>${p}</h2>
-      <div class="vol num"><div><div class="lbl">Spend</div><div class="big">${fmt$(t.spend)}</div></div>
-      <div><div class="lbl">Leads</div><div class="big">${t.leads.toLocaleString()}</div></div>
-      <div><div class="lbl">Net revenue</div><div class="big">${fmt$(t.rev)}</div></div>
-      <div><div class="lbl">Profit</div><div class="big" style="color:var(--${pc(t.rev-t.spend)}-ink)">${fmtS(t.rev-t.spend)}</div></div></div>
-      <table class="pl num"><tr><td>Billed</td><td>${fmt$(t.gross)}</td></tr>
-      <tr><td>Rejected (${Math.round(100*(1-acc(p)))}%)</td><td>${acc(p)<1?"−"+fmt$(t.gross-t.rev):"$0"}</td></tr>
-      <tr class="nt"><td>Net revenue</td><td>${fmt$(t.rev)}</td></tr>
-      <tr><td>Ad spend</td><td>−${fmt$(t.spend)}</td></tr>
-      <tr class="nt"><td>Profit</td><td style="color:var(--${pc(t.rev-t.spend)}-ink)">${fmtS(t.rev-t.spend)}</td></tr></table>
-      <div class="tiles num">
+  for(const {p,t,prof:pp} of per){
+    const pr=rows.filter(r=>r.partner===p), m=metrics(t), tracked=!!tf(p), showScored=m.show!=null;
+    const pt=sum(prow.filter(r=>r.partner===p)), ppp=pt.rev-pt.spend;
+    const sh=prof>0&&pp>0?Math.round(100*pp/prof):null;
+    let h=`<div class="prow num">
+      <div><h2>${p}</h2><div class="lbl">Profit</div>
+        <div class="pbig" style="color:var(--${pc(pp)}-ink)">${fmtS(pp)}</div>
+        ${hasPrior&&pt.leads?delta(pp,ppp,"up",vsTxt):""}
+        ${sh!=null?`<div class="share">${sh}% of total profit<div class="bar"><i style="width:${sh}%"></i></div></div>`:""}</div>
+      <div><div class="lbl" style="margin-bottom:6px">Where the money went</div>
+        <table class="pl"><tr><td>${t.leads.toLocaleString()} leads billed</td><td>${fmt$(t.gross)}</td></tr>
+        <tr class="${acc(p)<1?"minus":""}"><td>Rejected (${Math.round(100*(1-acc(p)))}%)</td><td>${acc(p)<1?"−"+fmt$(t.gross-t.rev):"$0"}</td></tr>
+        <tr class="nt"><td>Net revenue</td><td>${fmt$(t.rev)}</td></tr>
+        <tr class="minus"><td>Ad spend</td><td>−${fmt$(t.spend)}</td></tr>
+        <tr class="nt"><td>Profit</td><td style="color:var(--${pc(pp)}-ink)">${fmtS(pp)}</td></tr></table></div>
+      <div><div class="tiles">
         ${tile("CPL","cpl",m.cpl,m.cpl!=null?fmtC(m.cpl):"n/a",`goal under $${CPLG[p][0]}`,true,CPLG[p])}
         ${tracked?tile("Book rate","book",m.book,m.book!=null?fmtP(m.book):"n/a","goal over 35%"):tile("Book rate","book",null,"n/a","not reported",false)}
-        ${tracked?tile("Show rate","show",m.show,showScored?fmtP(m.show):"pending","goal over 45%",showScored):tile("Show rate","show",null,"n/a","not reported",false)}
-      </div>`;
+        ${tracked?tile("Show rate","show",m.show,showScored?fmtP(m.show):"pending","goal over 45%",showScored):tile("Show rate","show",null,"n/a","not reported",false)}</div>`;
     if(tracked){
-      h+=`<div class="funnel num"><span>Booked <b>${t.booked}</b></span><span>Showed <b>${t.showed}</b></span><span>Closed <b>${t.closed}</b></span><span>Close rate <b>${m.close!=null?fmtP(m.close):"n/a"}</b></span></div>`;
+      h+=`<div class="funnel"><span>Booked <b>${t.booked}</b></span><span>Showed <b>${t.showed}</b></span><span>Closed <b>${t.closed}</b></span><span>Close rate <b>${m.close!=null?fmtP(m.close):"n/a"}</b></span></div>`;
       if(filling)h+=`<div class="fillnote">Show rate leaves out the last 7 days of leads (still filling in).</div>`;
       if(lo<tf(p))h+=`<div class="na-note">Book and show rates count leads from ${md(tf(p))} on, when ${p} started reporting to GHL.</div>`;
     } else h+=`<div class="na-note">${p} does not send bookings or shows back to GHL.</div>`;
-    h+=mini(pr)+`</div>`;
+    const ds=[...pr].sort((a,b)=>a.day<b.day?-1:1);
+    const pd=ds.map(r=>({day:r.day,v:rev(r)-r.spend,tip:`${wd(r.day)} · profit ${fmtS(rev(r)-r.spend)} · ${r.leads} leads`}));
+    const cd=ds.filter(r=>r.leads>0).map(r=>({day:r.day,v:r.spend/r.leads,st:st("cpl",r.spend/r.leads,CPLG[p]),tip:`${wd(r.day)} · CPL ${fmtC(r.spend/r.leads)} · ${r.leads} leads · ${fmt$(r.spend)}`}));
+    h+=`</div><div class="charts">${bars(pd,{h:84,title:"Profit by day",w:420})}${bars(cd,{h:70,title:"CPL by day",w:420,goals:CPLG[p],cap:60,status:true,money2:true})}</div></div>`;
     cards.insertAdjacentHTML("beforeend",h);
   }
   bindTips();
@@ -163,23 +188,38 @@ function render(){
   R.getElementById("tbl").innerHTML=h+"</tr>";
 }
 
-// mini daily CPL bars, colored by status, with goal lines at the partner's two CPL cutoffs
-function mini(pr){
-  const ds=[...pr].sort((a,b)=>a.day<b.day?-1:1).filter(r=>r.leads>0);
-  if(ds.length<2)return"";
-  const W=340,H=92,pad=4,cap=60;
-  const max=Math.max(49,Math.min(cap,Math.max(...ds.map(r=>r.spend/r.leads))*1.05));
-  const bw=Math.max(2,(W-pad*2)/ds.length-2);
-  const y=v=>H-(Math.min(v,max)/max)*(H-6);
-  let s=`<svg viewBox="0 0 ${W} ${H+2}" width="100%" role="img" aria-label="Cost per lead by day">`;
-  const G=CPLG[pr[0].partner];
-  for(const g of G)s+=`<line x1="0" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="${g===G[0]?"#0aac23":"#dc3c3d"}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`;
-  ds.forEach((r,i)=>{const v=r.spend/r.leads,x=pad+i*((W-pad*2)/ds.length)+1,top=y(v),h=H-top;
-    const c={good:"#0aac23",warn:"#fbb315",bad:"#dc3c3d"}[st("cpl",v,G)];
-    s+=`<rect x="${x}" y="${top}" width="${bw}" height="${Math.max(h,1)}" rx="${Math.min(3,bw/2)}" fill="${c}"/>`;
-    s+=`<rect class="hit" x="${x-1}" y="0" width="${bw+2}" height="${H}" fill="transparent" data-tip="${wd(r.day)} · CPL ${fmtC(v)} · ${r.leads} leads · ${fmt$(r.spend)}"/>`;});
-  s+=`<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#c2c2c2"/></svg>`;
-  return `<div class="mini"><div class="cap"><span>CPL by day</span><span>dashed: $${G[0]} and $${G[1]}</span></div>${s}<div class="cap num"><span>${md(ds[0].day)}</span><span>${md(ds[ds.length-1].day)}</span></div></div>`;
+// change vs prior period. good = "up" (higher is better), "down" (lower is better), "neutral"
+function delta(cur,prev,good,vs){
+  if(!prev)return"";
+  const ch=100*(cur-prev)/Math.abs(prev); if(!isFinite(ch))return"";
+  const dir=Math.abs(ch)<0.5?"flat":ch>0?"↑":"↓";
+  const cls=good==="neutral"||dir==="flat"?"":((ch>0)===(good==="up")?"up":"down");
+  return `<span class="delta ${cls}">${dir==="flat"?"→ flat":`${dir} ${Math.abs(ch).toFixed(0)}%`}${vs?` <span class="vs">${vs}</span>`:""}</span>`;
+}
+function deltaPts(cur,prev){const d=cur-prev;const cls=Math.abs(d)<0.05?"":d>0?"up":"down";return `<span class="delta ${cls}">${Math.abs(d)<0.05?"→ flat":`${d>0?"↑":"↓"} ${Math.abs(d).toFixed(1)} pts`}</span>`}
+// one-series bar chart with a zero baseline (handles losses), hover tips, optional goal lines
+function bars(pts,o){
+  if(pts.length<1)return"";
+  const W=o.w,H=o.h,pt=8,pb=16,pl=44;
+  let mx=Math.max(0,...pts.map(p=>p.v)), mn=Math.min(0,...pts.map(p=>p.v));
+  if(o.cap)mx=Math.min(o.cap,Math.max(mx*1.05,(o.goals||[0,0])[1]*1.15));
+  if(o.goals)mx=Math.max(mx,o.goals[1]*1.1);
+  if(mx===mn)mx=mn+1;
+  const y=v=>pt+(mx-Math.max(mn,Math.min(mx,v)))/(mx-mn)*(H-pt-pb), y0=y(0);
+  const slot=(W-pl)/pts.length, bw=Math.max(2,Math.min(28,slot-2));
+  const lab=v=>o.money2?"$"+Math.round(v):Math.abs(v)>=1000?(v<0?"−":"")+"$"+(Math.abs(v)/1000).toFixed(Math.abs(v)>=10000?0:1)+"k":fmtS(v);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${o.title}">`;
+  const ticks=o.goals?[]:[mx,mn<0?mn:null,0].filter(v=>v!=null);
+  for(const v of [...new Set(ticks)])s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end">${lab(v)}</text>`;
+  if(o.goals)o.goals.forEach((g,i)=>{s+=`<line x1="${pl}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="${i?"#dc3c3d":"#0aac23"}" stroke-dasharray="3 3" opacity=".75"/>`});
+  pts.forEach((p,i)=>{const x=pl+i*slot+(slot-bw)/2, yt=y(p.v), top=Math.min(yt,y0), h=Math.max(1,Math.abs(yt-y0));
+    const c=o.status?{good:"#0aac23",warn:"#fbb315",bad:"#dc3c3d"}[p.st]:p.v<0?"#dc3c3d":"var(--s1)";
+    const part=p.day===today;
+    s+=`<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="${Math.min(4,bw/2)}" fill="${c}" ${part?'opacity=".35"':""}/>`;
+    s+=`<rect class="hit" x="${pl+i*slot}" y="0" width="${slot}" height="${H}" fill="transparent" data-tip="${p.tip}${p.day===today?" · today, partial day":""}"/>`;});
+  s+=`<line x1="${pl}" x2="${W}" y1="${y0}" y2="${y0}" stroke="var(--axis)"/>`;
+  s+=`<text x="${pl}" y="${H-2}">${md(pts[0].day)}</text><text x="${W}" y="${H-2}" text-anchor="end">${pts[pts.length-1].day===today?"Today (partial)":md(pts[pts.length-1].day)}</text></svg>`;
+  return `<div><div class="chartcap"><b>${o.title}</b>${o.goals?`<span>dashed: $${o.goals[0]} and $${o.goals[1]}</span>`:""}</div>${s}</div>`;
 }
 function bindTips(){
   const tip=R.getElementById("tip");
