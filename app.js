@@ -299,7 +299,7 @@ function bars(pts,o){
   return `<div><div class="chartcap"><b>${o.title}</b>${o.goals?`<span>dashed: $${o.goals[0]} and $${o.goals[1]}</span>`:""}</div>${s}</div>`;
 }
 // day notes: big hover card; click/tap opens a large lightbox (click anywhere or Esc to close)
-function tipHTML(t){const L=String(t).split(" · ").map(esc);return "<b>"+L[0]+"</b>"+L.slice(1).join("\n");}
+function tipHTML(t){const L=String(t).split(" · ").map(x=>x.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])));return "<b>"+L[0]+"</b>"+L.slice(1).join("\n");}
 function bindTips(){
   const tip=R.getElementById("tip"),lb=R.getElementById("lb"),lbc=lb.querySelector(".lbc");
   lb.onclick=()=>{lb.hidden=true};
