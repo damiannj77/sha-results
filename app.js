@@ -153,6 +153,8 @@ function render(){
   const cards=R.getElementById("cards"); cards.innerHTML="";
   for(const {p,t,prof:pp} of per){
     const pr=rows.filter(r=>r.partner===p), m=metrics(t), tracked=!!tf(p), showScored=m.show!=null;
+    let sb=0,ss=0; pr.forEach(r=>{if(tracks(r)){sb+=r.booked;ss+=r.showed}}); const sf=sb?100*ss/sb:null;
+    const bs=r=>tracks(r)&&r.booked?` · ${r.booked} booked (${fmtP(100*r.booked/r.leads)}) · ${r.showed} showed (${fmtP(100*r.showed/r.booked)}${r.day>=fillFrom?" so far":""})`:"";
     const pt=sum(prow.filter(r=>r.partner===p)), ppp=pt.rev-pt.spend;
     const sh=prof>0&&pp>0?Math.round(100*pp/prof):null;
     const stc={good:"#1f9d55",warn:"#e9b10c",bad:"#e5484d",na:"#b0a99f"}[st("cpl",m.cpl,CPLG[p])];
@@ -169,16 +171,16 @@ function render(){
         <tr class="nt"><td>Profit</td><td style="color:var(--${pc(pp)}-ink)">${fmtS(pp)}</td></tr></table></div>
       <div><div class="gwrap">${gauge(m.cpl,CPLG[p])}<div class="tiles2">
         ${tracked?tile("Book rate","book",m.book,m.book!=null?fmtP(m.book):"n/a","goal over 35%"):tile("Book rate","book",null,"n/a","not reported",false)}
-        ${tracked?tile("Show rate","show",m.show,showScored?fmtP(m.show):"pending","goal over 45%",showScored):tile("Show rate","show",null,"n/a","not reported",false)}</div></div>`;
+        ${tracked?tile("Show rate","show",m.show,showScored?fmtP(m.show):(sf!=null?fmtP(sf)+" so far":"pending"),showScored?"goal over 45%":"still filling in",showScored):tile("Show rate","show",null,"n/a","not reported",false)}</div></div>`;
     if(tracked){
       h+=`<div class="funnel"><span>Booked <b>${t.booked}</b></span><span>Showed <b>${t.showed}</b></span><span>Closed <b>${t.closed}</b></span><span>Close rate <b>${m.close!=null?fmtP(m.close):"n/a"}</b></span></div>`;
-      if(filling)h+=`<div class="fillnote">Show rate leaves out the last 7 days of leads (still filling in).</div>`;
+      if(filling)h+=`<div class="fillnote">${showScored?"Show rate leaves out the last 7 days of leads (still filling in).":"Show rate so far: appointments from the last 7 days are still happening, so this number climbs as people show."}</div>`;
       if(lo<tf(p))h+=`<div class="na-note">Book and show rates count leads from ${md(tf(p))} on, when ${p} started reporting to GHL.</div>`;
     } else h+=`<div class="na-note">${p} does not send bookings or shows back to GHL.</div>`;
     const ds=[...pr].sort((a,b)=>a.day<b.day?-1:1);
-    const pd=ds.map(r=>({day:r.day,v:rev(r)-r.spend,tip:`${wd(r.day)} · profit ${fmtS(rev(r)-r.spend)} · ${r.leads} leads`}));
-    const cd=ds.filter(r=>r.leads>0).map(r=>({day:r.day,v:r.spend/r.leads,st:st("cpl",r.spend/r.leads,CPLG[p]),tip:`${wd(r.day)} · CPL ${fmtC(r.spend/r.leads)} · ${r.leads} leads · ${fmt$(r.spend)}`}));
-    const ld=ds.map(r=>({day:r.day,v:r.leads,tip:`${wd(r.day)} · ${r.leads} leads · ${fmt$(r.spend)} spend`}));
+    const pd=ds.map(r=>({day:r.day,v:rev(r)-r.spend,tip:`${wd(r.day)} · profit ${fmtS(rev(r)-r.spend)} · ${r.leads} leads${bs(r)}`}));
+    const cd=ds.filter(r=>r.leads>0).map(r=>({day:r.day,v:r.spend/r.leads,st:st("cpl",r.spend/r.leads,CPLG[p]),tip:`${wd(r.day)} · CPL ${fmtC(r.spend/r.leads)} · ${r.leads} leads · ${fmt$(r.spend)}${bs(r)}`}));
+    const ld=ds.map(r=>({day:r.day,v:r.leads,tip:`${wd(r.day)} · ${r.leads} leads · ${fmt$(r.spend)} spend${bs(r)}`}));
     const full=ds.filter(r=>r.day!==today), avg=full.length?Math.round(full.reduce((a,r)=>a+r.leads,0)/full.length):null;
     h+=`</div><div class="charts">${bars(ld,{h:64,title:`Leads by day${avg!=null?` · avg ${avg}/day`:""}`,w:420,color:"#f26b5b",count:true})}${bars(pd,{h:70,title:"Profit by day",w:420,color:"#f26b5b"})}${bars(cd,{h:60,title:"CPL by day",w:420,goals:CPLG[p],cap:60,status:true,money2:true})}</div></div>`;
     cards.insertAdjacentHTML("beforeend",h);
