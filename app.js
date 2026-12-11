@@ -377,7 +377,7 @@ function renderMedia(){
   }).join("");
   sec.innerHTML =
     '<div class="mh"><h3>Top creatives &amp; ad links</h3><span>'+esc(m.window||"")+
-      ' · top 10 ads by leads · click through to the live post</span></div>'+
+      ' · top '+(m.top_ads||[]).length+' ads by leads · click through to the live post</span></div>'+
     '<div class="mgrid">'+ads+'</div>'+
     '<div class="mh"><h3>Creative concepts</h3><span>'+esc(m.concepts_window||"")+
       ' · image + video variants merged · CPL trend vs '+esc(m.concepts_prior||"prior period")+'</span></div>'+
