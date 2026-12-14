@@ -357,7 +357,7 @@ function renderMedia(){
   }
   var ads = (m.top_ads||[]).map(function(a){
     var thumb = a.thumb ? ('<img loading="lazy" src="'+esc(a.thumb)+'" onerror="this.style.display=\'none\'">')
-                        : ('<div class="ph">'+(a.isVideo?"►":"▣")+'</div>');
+                        : ('<div class="ph">'+(a.isVideo?"►":"▣")+'<div style="font-size:12px;margin-top:6px">New ad · picture coming</div></div>');
     var link = a.link ? ('<a class="mlink" href="'+esc(a.link)+'" target="_blank" rel="noopener">View ad ↗</a>')
                       : ('<span class="mlink off">No public link</span>');
     return '<div class="mcard"><div class="mthumb"><span class="mrank">#'+a.rank+'</span>'+thumb+
