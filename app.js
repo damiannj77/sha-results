@@ -378,6 +378,7 @@ function renderMedia(){
       "#mediaSect .mstats b{display:block;font-size:15px;color:var(--ink);letter-spacing:-.01em}"+
       "#mediaSect .mlink{margin-top:auto;display:block;text-align:center;font-size:12.5px;font-weight:600;color:#fff;background:var(--ink);border-radius:9px;padding:8px;text-decoration:none}"+
       "#mediaSect .mlink.off{background:var(--na-bg);color:var(--muted);pointer-events:none}"+
+      "#mediaSect .mlink.lib{background:var(--card);color:var(--ink);border:1px solid var(--ink)}"+
       "#mediaSect table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}"+
       "#mediaSect th,#mediaSect td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}"+
       "#mediaSect th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:#fafbfc}"+
@@ -396,7 +397,7 @@ function renderMedia(){
     var thumb = a.thumb ? ('<img loading="lazy" src="'+esc(a.thumb)+'" onerror="this.style.display=\'none\'">')
                         : ('<div class="ph">'+(a.isVideo?"►":"▣")+'<div style="font-size:12px;margin-top:6px">New ad · picture coming</div></div>');
     var link = a.link ? ('<a class="mlink" href="'+esc(a.link)+'" target="_blank" rel="noopener">View ad ↗</a>')
-                      : ('<span class="mlink off">No public link</span>');
+                      : ('<a class="mlink lib" href="https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&view_all_page_id=1017131254824828" target="_blank" rel="noopener" title="New ad: its own link isn\'t out yet. This opens all live SHA ads in Meta\'s public Ad Library.">Find in Ad Library ↗</a>');
     return '<div class="mcard"><div class="mthumb"><span class="mrank">#'+a.rank+'</span>'+thumb+
       (a.isVideo?'<span class="mvtag">VIDEO</span>':'')+'</div><div class="mbody"><div>'+
       (a.campaign?'<div class="mtag">'+esc(a.campaign)+'</div>':'')+'<div class="mname">'+esc(a.name)+'</div></div>'+
