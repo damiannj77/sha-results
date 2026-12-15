@@ -103,7 +103,7 @@ R.getElementById("rnow").onclick=async()=>{
   try{
     const blob=await (await fetch(DATA_URL+"?t="+Date.now(),{cache:"no-store"})).json();
     const nd=await decrypt(pw,blob);
-    if(nd.generated===D.generated){n.textContent="Already the newest data. New numbers post every hour.";}
+    if(nd.generated===D.generated){n.textContent="No newer numbers posted yet. They post hourly from "+D.generated.slice(11)+" ET.";}
     else{
       const keep={preset,lo,hi,tab};
       D=nd; R.getElementById("presets").innerHTML=""; R.getElementById("tabs").innerHTML="";
