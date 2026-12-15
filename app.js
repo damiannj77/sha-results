@@ -135,10 +135,10 @@ function setPreset(){
 }
 const tf=p=>(D.track_from||{})[p];
 const tracks=r=>tf(r.partner)&&r.day>=tf(r.partner);
-function sum(rows){const t={pLeads:0,gross:0,rev:0,spend:0,leads:0,booked:0,showed:0,closed:0,tLeads:0,bookedMature:0,showedMature:0};
-  rows.forEach(r=>{if(!NOSPEND.has(r.day))t.pLeads+=r.leads;t.gross+=gross(r);t.rev+=rev(r);for(const k of ["spend","leads","booked","showed","closed"])t[k]+=r[k]; if(tracks(r)){t.tLeads+=r.leads; if(r.day<fillFrom){t.bookedMature+=r.booked;t.showedMature+=r.showed}}});return t}
+function sum(rows){const t={pLeads:0,gross:0,rev:0,spend:0,leads:0,booked:0,showed:0,closed:0,tLeads:0,tBooked:0,bookedMature:0,showedMature:0};
+  rows.forEach(r=>{if(!NOSPEND.has(r.day))t.pLeads+=r.leads;t.gross+=gross(r);t.rev+=rev(r);for(const k of ["spend","leads","booked","showed","closed"])t[k]+=r[k]; if(tracks(r)){t.tLeads+=r.leads;t.tBooked+=r.booked; if(r.day<fillFrom){t.bookedMature+=r.booked;t.showedMature+=r.showed}}});return t}
 function metrics(t){return{
-  cpl:t.pLeads?t.spend/t.pLeads:null, book:t.tLeads?100*t.booked/t.tLeads:null,
+  cpl:t.pLeads?t.spend/t.pLeads:null, book:t.tLeads?100*t.tBooked/t.tLeads:null,
   show:t.bookedMature?100*t.showedMature/t.bookedMature:null, close:t.showed?100*t.closed/t.showed:null}}
 
 function tile(label,kind,v,txt,goal,scored=true,g){
