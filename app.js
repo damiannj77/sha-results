@@ -334,7 +334,7 @@ function bars(pts,o){
   for(const v of [...new Set(ticks)])s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end">${lab(v)}</text>`;
   if(o.goals)o.goals.forEach((g,i)=>{s+=`<line x1="${pl}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="${i?"#e5484d":"#1f9d55"}" stroke-dasharray="3 3" opacity=".75"/>`});
   pts.forEach((p,i)=>{const x=pl+i*slot+(slot-bw)/2, yt=y(p.v), top=Math.min(yt,y0), h=Math.max(1,Math.abs(yt-y0));
-    const c=o.status?{good:"#3a4a6b",warn:"#e9b10c",bad:"#e5484d"}[p.st]:p.v<0?"#e5484d":(o.color||"var(--s1)");
+    const c=o.status?{good:"#1f9d55",warn:"#e9b10c",bad:"#e5484d"}[p.st]:p.v<0?"#e5484d":(o.color||"var(--s1)");
     const part=p.day===today;
     s+=`<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="${Math.min(4,bw/2)}" fill="${c}" ${part?'opacity=".35"':""}/>`;
     s+=`<rect class="hit" x="${pl+i*slot}" y="0" width="${slot}" height="${H}" fill="transparent" data-tip="${p.tip}${p.day===today?" · today, partial day":""}"/>`;});
