@@ -14,6 +14,7 @@ const pcol=p=>PCOL[p]||"#6b7280";
 const scol=p=>["#3d8bff","#d4891c","#1ab0c8"][Math.max(0,PARTNERS.indexOf(p))]||"#fbd0c9";  // share-of-profit coral shades (Damian 12-14 "I love this")
 // revenue per row: per lead, or flat per day on days the partner got leads
 let NOSPEND=new Set();
+const allPend=rr=>rr.length>0&&rr.every(r=>NOSPEND.has(r.day));  // no ad spend posted for any of these days: money shows "Pending", never $0 (Damian 2027-01-01)
 const gross=r=>{if(NOSPEND.has(r.day))return 0;const c=REV[r.partner]||{};return c.per_lead?c.per_lead*r.leads:c.per_day?(r.leads>0?c.per_day:0):0};
 // net revenue = billed x share of leads the partner accepts (rejections taken out)
 const acc=p=>((REV[p]||{}).accept??1);
@@ -182,7 +183,7 @@ function render(){
   R.getElementById("hero").innerHTML=
    `<div class="kstrip num">
       <div class="kc"><div class="lbl">Profit · ${lo===hi?wd(lo):`${md(lo)} – ${md(hi)}`}</div>
-        <div class="kv ${prof<0?"neg":"pos"}">${fmtS(prof)}</div>${hasPrior?delta(prof,pprof,"up",vsTxt):""}</div>
+        ${allPend(rows)?`<div class="kv">Pending</div><div class="kpill"><span>waiting on ad spend</span></div>`:`<div class="kv ${prof<0?"neg":"pos"}">${fmtS(prof)}</div>${hasPrior?delta(prof,pprof,"up",vsTxt):""}`}</div>
       <div class="kc"><div class="lbl">Back per $1 of ads</div>
         <div class="kv">${fx(rpd(all))}</div><div class="kpill">${hasPrior&&rpd(pall)!=null?delta(rpd(all),rpd(pall),"up"):""}<span>break-even $1.00</span></div>
         <div class="kmini">${per.map(({p,t})=>`<div><span>${p}</span><b>${fx(rpd(t))}</b></div>`).join("")}</div></div>
@@ -211,7 +212,7 @@ function render(){
     const b7=paid(D.rows.filter(r=>r.partner===p&&r.day<lo&&r.day>=addDays(lo,-7))), b7D=new Set(b7.map(r=>r.day)).size, b7Avg=b7D?b7.reduce((a,r)=>a+rev(r)-r.spend,0)/b7D:null;
     let h=`<div class="prow num" style="--pc:#262b4a">
       <div class="pid"><h2>${p}</h2><div class="lbl">Profit</div>
-        <div class="pbig" style="color:var(--${pc(pp)}-ink)">${fmtS(pp)}</div>
+        ${allPend(pr)?`<div class="pbig">Pending</div>`:`<div class="pbig" style="color:var(--${pc(pp)}-ink)">${fmtS(pp)}</div>`}
         ${curAvg!=null&&b7Avg?delta(curAvg,b7Avg,"up","vs 7-day avg"):""}
         ${curAvg!=null&&b7Avg!=null?`<div class="pavg">${curD>1?`<b>${fmtS(curAvg)}</b>/day now<br>`:""}<b>${fmtS(b7Avg)}</b>/day 7-day avg</div>`:""}</div>
       <div class="pg">${gauge(m.cpl,CPLG[p])}</div>
@@ -220,7 +221,7 @@ function render(){
         ${tracked?tile("Show rate","show",m.show,showScored?fmtP(m.show):(sf!=null?fmtP(sf):"pending"),showScored?"goal over 45%":"so far · still filling in",showScored):tile("Show rate","show",null,"n/a","not reported",false)}</div>`;
     const ds=[...pr].sort((a,b)=>a.day<b.day?-1:1);
     const cd=ds.filter(r=>r.leads>0&&!NOSPEND.has(r.day)).map(r=>({day:r.day,v:r.spend/r.leads,st:st("cpl",r.spend/r.leads,CPLG[p]),tip:`${wd(r.day)} · CPL ${fmtC(r.spend/r.leads)} · ${r.leads} leads · ${fmt$(r.spend)}${bs(r)}`}));
-    const ld=ds.map(r=>({day:r.day,v:r.leads,tip:`${wd(r.day)} · ${r.leads} leads · ${fmt$(r.spend)} spend${bs(r)}`}));
+    const ld=ds.map(r=>({day:r.day,v:r.leads,tip:`${wd(r.day)} · ${r.leads} leads · ${NOSPEND.has(r.day)?"spend pending":fmt$(r.spend)+" spend"}${bs(r)}`}));
     const full=ds.filter(r=>r.day!==today), avg=full.length?Math.round(full.reduce((a,r)=>a+r.leads,0)/full.length):null;
     VIEW.charts[p]={ld,cd,avg};
     h+=`<div class="charts">${bars(ld,{h:70,title:`Leads by day${avg!=null?` · avg ${avg}/day`:""}`,w:460,color:"#3d8bff",count:true})}${bars(cd,{h:70,title:"CPL by day",w:460,goals:CPLG[p],cap:60,status:true,money2:true})}</div></div>`;
@@ -238,14 +239,14 @@ function dayTable(p,rows){
   const cell=(kind,v,txt,scored=true)=>{const s=scored?st(kind,v,kind==="cpl"?CPLG[p]:null):"na";return `<td class="s ${s==="na"?"dim":s}">${txt}</td>`};
   for(const r of pr){
     const m={cpl:r.leads&&!NOSPEND.has(r.day)?r.spend/r.leads:null,book:r.leads?100*r.booked/r.leads:null,show:r.booked?100*r.showed/r.booked:null,close:r.showed?100*r.closed/r.showed:null};
-    const fill=r.day>=fillFrom, pre=!tracks(r);
-    h+=`<tr><td>${wd(r.day)}${fill?'<span class="tag">filling in</span>':""}</td><td>${fmt$(r.spend)}</td><td>${r.leads}</td>${cell("cpl",m.cpl,m.cpl!=null?fmtC(m.cpl):"n/a")}<td>${fmt$(rev(r))}</td><td class="s ${pc(rev(r)-r.spend)}">${fmtS(rev(r)-r.spend)}</td>`;
+    const fill=r.day>=fillFrom, pre=!tracks(r), np=NOSPEND.has(r.day), pd=`<td class="dim">pending</td>`;
+    h+=`<tr><td>${wd(r.day)}${fill?'<span class="tag">filling in</span>':""}</td>${np?pd:`<td>${fmt$(r.spend)}</td>`}<td>${r.leads}</td>${cell("cpl",m.cpl,m.cpl!=null?fmtC(m.cpl):"n/a")}${np?pd+pd:`<td>${fmt$(rev(r))}</td><td class="s ${pc(rev(r)-r.spend)}">${fmtS(rev(r)-r.spend)}</td>`}`;
     if(tracked&&pre)h+=`<td class="dim" colspan="6">not reported yet</td>`;
     else if(tracked)h+=`<td>${r.booked}</td>${cell("book",m.book,m.book!=null?fmtP(m.book):"n/a")}<td>${r.showed}</td>${cell("show",m.show,m.show!=null?fmtP(m.show):"n/a",!fill)}<td>${r.closed}</td><td>${m.close!=null?fmtP(m.close):"n/a"}</td>`;
     h+="</tr>";
   }
   const t=sum(pr), m=metrics(t);
-  h+=`<tr class="tot"><td>Total</td><td>${fmt$(t.spend)}</td><td>${t.leads.toLocaleString()}</td>${cell("cpl",m.cpl,m.cpl!=null?fmtC(m.cpl):"n/a")}<td>${fmt$(t.rev)}</td><td class="s ${pc(t.rev-t.spend)}">${fmtS(t.rev-t.spend)}</td>`;
+  h+=`<tr class="tot"><td>Total</td>${allPend(pr)?`<td class="dim">pending</td>`:`<td>${fmt$(t.spend)}</td>`}<td>${t.leads.toLocaleString()}</td>${cell("cpl",m.cpl,m.cpl!=null?fmtC(m.cpl):"n/a")}${allPend(pr)?`<td class="dim">pending</td><td class="dim">pending</td>`:`<td>${fmt$(t.rev)}</td><td class="s ${pc(t.rev-t.spend)}">${fmtS(t.rev-t.spend)}</td>`}`;
   if(tracked)h+=`<td>${t.booked}</td>${cell("book",m.book,m.book!=null?fmtP(m.book):"n/a")}<td>${t.showed}</td>${cell("show",m.show,m.show!=null?fmtP(m.show):"filling in",m.show!=null)}<td>${t.closed}</td><td>${m.close!=null?fmtP(m.close):"n/a"}</td>`;
   return h+"</tr></tbody>";
 }
